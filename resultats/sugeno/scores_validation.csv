@@ -1,0 +1,4 @@
+modele,sigma_x1_kw,sigma_x2_kw,n_validation,rmse_kw,mae_kw,retenu_sugeno
+Initial,7000,6000,6906,1959.893329,1518.428038,False
+Correction 1,6000,6000,6906,1687.676995,1313.833564,False
+Correction 2,6000,5000,6906,1528.611790,1169.249515,True
