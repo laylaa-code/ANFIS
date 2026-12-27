@@ -131,7 +131,7 @@ Les [tests automatisés](test_moindres_carres.py) utilisent la graine 42. Pour l
 
 ## 5. Comparer les prévisions sur les données de Tétouan
 
-[Le script de validation](validation_moindres_carres.py) applique le découpage chronologique de `sugeno_manuel.decouper` à `donnees/train.csv`. On ajuste les modèles sur 34 836 observations du 2 janvier au 31 août 2017. Six créneaux de dix minutes séparent cette période des 6 906 observations de validation, du 1er septembre au 18 octobre 2017. La régression est réestimée sur ce même bloc d’apprentissage. Les poids du Sugeno manuel et du modèle ajusté sont identiques pour une même entrée.
+[Le script de validation](validation_moindres_carres.py) applique le découpage chronologique de `preparation.decouper` à `donnees/train.csv`. On ajuste les modèles sur 34 836 observations du 2 janvier au 31 août 2017. Six créneaux de dix minutes séparent cette période des 6 906 observations de validation, du 1er septembre au 18 octobre 2017. La régression est réestimée sur ce même bloc d’apprentissage. Les poids du Sugeno manuel et du modèle ajusté sont identiques pour une même entrée.
 
 Les sorties standardisées sont reconverties en kW avant le calcul des erreurs avec `regression.evaluer`. La MAE est l’écart absolu moyen. La RMSE donne davantage de poids aux grands écarts.
 
@@ -141,7 +141,7 @@ Les sorties standardisées sont reconverties en kW avant le calcul des erreurs a
 | Sugeno manuel | 1 528,61 | 1 169,25 |
 | **Sugeno avec conséquents estimés** | **913,70** | **619,43** |
 
-La RMSE baisse de **40,2 %** par rapport au Sugeno manuel et de **1,6 %** par rapport à la régression. Le gain sur la régression est modeste. Les largeurs du Sugeno manuel ont déjà été choisies sur cette période de validation. Les performances sur le test final restent à mesurer après l’intégration de la tâche 1.
+La RMSE baisse de **40,2 %** par rapport au Sugeno manuel et de **1,6 %** par rapport à la régression. Le gain sur la régression est modeste. Les largeurs du Sugeno manuel ont déjà été choisies sur cette période de validation. Les performances sur le test final sont données dans le [rapport de la tâche 1](rapport_tache_1.md).
 
 [Conséquents standardisés des neuf règles](resultats/moindres_carres/consequents.csv) · [Scores de validation](resultats/moindres_carres/scores_validation.csv)
 
@@ -168,7 +168,7 @@ python validation_moindres_carres.py
 
 La première commande effectue les cinq tests. La seconde régénère les deux CSV et l’histogramme dans `resultats/moindres_carres/`. Elle utilise uniquement le fichier d’apprentissage et les paramètres du Sugeno manuel. Pour recréer ces paramètres si nécessaire, lancer `python sugeno_manuel.py` en amont.
 
-Dans la future boucle hybride, importer les fonctions suivantes. À chaque itération, les entrées `X` et la cible `y` sont standardisées selon les statistiques d’apprentissage.
+La boucle hybride d’[anfis.py](anfis.py) utilise les fonctions suivantes. À chaque itération, les entrées `X` et la cible `y` sont standardisées selon les statistiques d’apprentissage.
 
 ```python
 from moindres_carres import estimer_consequents
@@ -184,4 +184,4 @@ La tâche 1 utilise ensuite `y_pred` et `f` pour calculer les gradients et modif
 
 **Vérification effectuée.** La reconstruction des observations d’apprentissage depuis le fichier brut et le recalcul des paramètres de Sugeno ont donné les mêmes données et paramètres que ceux du dépôt. Les coefficients, les scores et le graphique ont été reproduits. La vérification des équations normales et de l’égalité entre $A\hat\theta$ et `sugeno.predire` a également réussi.
 
-**À vérifier après intégration.** Lorsque `anfis.py` sera disponible, relancer la boucle hybride depuis ses paramètres initiaux, vérifier les résultats du rapport et réserver le jeu de test à l’évaluation finale commune.
+**Intégration vérifiée.** La boucle hybride d’`anfis.py` a été relancée depuis ses paramètres initiaux. À l’époque 0, elle retrouve exactement les scores de cette partie, soit une RMSE de validation de 913,70 kW.

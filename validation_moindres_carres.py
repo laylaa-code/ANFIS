@@ -9,9 +9,9 @@ from matplotlib.ticker import FuncFormatter, MultipleLocator
 
 import regression
 from moindres_carres import estimer_consequents
-from preparation import CIBLE, ENTREES
+from preparation import CIBLE, ENTREES, decouper
 from sugeno import appartenance, forces, predire
-from sugeno_manuel import charger_parametres, decouper, prevoir_kw
+from sugeno_manuel import charger_parametres, prevoir_kw
 
 
 SORTIE = Path(__file__).resolve().parent / "resultats" / "moindres_carres"
