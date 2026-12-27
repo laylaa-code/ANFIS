@@ -1,0 +1,4 @@
+modele,n_app,n_validation,rmse_kw,mae_kw
+Regression lineaire,34836,6906,928.720877,622.554212
+Sugeno manuel,34836,6906,1528.611790,1169.249515
+Sugeno moindres carres,34836,6906,913.698711,619.433142
