@@ -1,0 +1,10 @@
+regle,i,j,puissance_1h,variation_veille,niveau,constante_kw,constante_normalisee
+R1,0,0,Faible,Baisse,Basse,21020.700356383,-1.641780112
+R2,0,1,Faible,Stable,Basse,21020.700356383,-1.641780112
+R3,0,2,Faible,Hausse,Moyenne,33108.660324777,0.015537386
+R4,1,0,Moyenne,Baisse,Basse,21020.700356383,-1.641780112
+R5,1,1,Moyenne,Stable,Moyenne,33108.660324777,0.015537386
+R6,1,2,Moyenne,Hausse,Haute,44590.464670077,1.589748030
+R7,2,0,Élevée,Baisse,Moyenne,33108.660324777,0.015537386
+R8,2,1,Élevée,Stable,Haute,44590.464670077,1.589748030
+R9,2,2,Élevée,Hausse,Très haute,49841.078744900,2.309632494
