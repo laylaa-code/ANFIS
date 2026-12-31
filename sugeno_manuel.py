@@ -11,12 +11,11 @@ import numpy as np
 import pandas as pd
 
 from regression import evaluer
-from preparation import CIBLE, DOSSIER, ENTREES, HORIZON, PAS
+from preparation import CIBLE, ENTREES, HORIZON, PAS, decouper
 from sugeno import appartenance, forces, predire, table_regles
 
 
 SORTIE = Path(__file__).resolve().parent / "resultats" / "sugeno"
-DEBUT_VALIDATION = pd.Timestamp("2017-09-01 00:00")
 
 # Puissance mesurée une heure avant la cible. Sur l'apprentissage, les
 # centiles 5, 50 et 95 sont proches de 22 175, 33 146 et 44 961 kW.
@@ -42,20 +41,6 @@ TABLE = np.array([[0, 0, 1],
 # entre centres voisins. Les courbes se croisent alors à exp(-1/2), soit 0,607.
 ESSAIS = (("Initial", 7000, 6000), ("Correction 1", 6000, 6000),
           ("Correction 2", 6000, 5000))
-
-
-def decouper(chemin=DOSSIER / "train.csv"):
-    """Réserver la fin du train et exclure l'heure qui précède la validation."""
-    df = pd.read_csv(chemin, index_col="date_cible", parse_dates=["date_cible"])
-    df = df[ENTREES + [CIBLE]]
-    if (not df.index.is_monotonic_increasing or not df.index.is_unique
-            or not np.isfinite(df.to_numpy(dtype=float)).all()):
-        raise ValueError("Les observations doivent être finies, datées, uniques et ordonnées.")
-    app = df.loc[df.index < DEBUT_VALIDATION - HORIZON]
-    val = df.loc[df.index >= DEBUT_VALIDATION]
-    if app.empty or val.empty:
-        raise ValueError("Période insuffisante dans le fichier d'apprentissage.")
-    return app, val
 
 
 def niveaux_kw(y):
@@ -151,8 +136,13 @@ def axes_clairs(ax):
     ax.set_axisbelow(True)
 
 
-def tracer_courbes(modele, X_app, sortie):
-    """Afficher les trois gaussiennes de chaque entrée avant tout apprentissage."""
+def tracer_courbes(modele, X_app, sortie, titre="Fonctions d’appartenance avant apprentissage",
+                   nom="appartenances.png", depart=None):
+    """Afficher les trois gaussiennes de chaque entrée, en kW.
+
+    Si un modèle de départ est fourni, ses courbes sont ajoutées en pointillés
+    fins pour comparer avant et après apprentissage.
+    """
     # Import local pour laisser les autres tâches utiliser le modèle sans interface graphique.
     from matplotlib.figure import Figure
     from matplotlib.ticker import FuncFormatter, MultipleLocator
@@ -160,9 +150,12 @@ def tracer_courbes(modele, X_app, sortie):
     fig = Figure(figsize=(13, 5.1))
     axes = fig.subplots(1, 2)
     fig.subplots_adjust(left=.065, right=.975, top=.70, bottom=.19, wspace=.19)
-    fig.text(.055, .9, "Fonctions d’appartenance avant apprentissage",
+    fig.text(.055, .9, titre,
              fontsize=20, weight="bold", color=ENCRE)
-    fig.text(.055, .83, "Chaque courbe atteint 1 en son centre. Les intersections indiquent une appartenance égale.",
+    note = ("Chaque courbe atteint 1 en son centre. Les intersections indiquent une appartenance égale."
+            if depart is None else
+            "Traits épais : après apprentissage. Pointillés fins : courbes de départ, réglées à la main.")
+    fig.text(.055, .83, note,
              fontsize=11, color=GRIS)
     titres = ("Puissance une heure avant la cible (kW)", "Variation sur le même créneau la veille (kW)")
     for j, ax in enumerate(axes):
@@ -175,7 +168,12 @@ def tracer_courbes(modele, X_app, sortie):
         axes_clairs(ax)
         for k, couleur in enumerate((BLEU, VERT, OCRE)):
             ax.plot(x, mu[:, k], lw=2.7, color=couleur, label=LIBELLES[j][k],
-                    linestyle=("-", "--", "-.")[k])
+                    linestyle=("-", "--", "-.")[k] if depart is None else "-")
+        if depart is not None:
+            avant = appartenance(x[:, None], depart["centres_kw"][j:j+1],
+                                 depart["sigma_kw"][j:j+1])[:, 0, :]
+            for k, couleur in enumerate((BLEU, VERT, OCRE)):
+                ax.plot(x, avant[:, k], lw=1.5, color=couleur, linestyle=":")
         ax.set(xlim=(debut, fin), ylim=(0, 1.06))
         ax.xaxis.set_major_locator(MultipleLocator(10000))
         ax.xaxis.set_major_formatter(FuncFormatter(milliers))
@@ -184,7 +182,7 @@ def tracer_courbes(modele, X_app, sortie):
         ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(.5, 1),
                   frameon=False, labelcolor=ENCRE, fontsize=10)
     axes[0].set_ylabel("Degré d’appartenance", color=ENCRE, labelpad=8)
-    fig.savefig(sortie / "appartenances.png", dpi=175, facecolor="white")
+    fig.savefig(Path(sortie) / nom, dpi=175, facecolor="white")
 
 
 def executer(sortie=SORTIE):
