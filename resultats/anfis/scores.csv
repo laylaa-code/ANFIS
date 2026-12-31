@@ -1,0 +1,7 @@
+modele,jeu,n,rmse_kw,mae_kw
+Sugeno manuel,apprentissage,34836,1811.601335,1370.057332
+Sugeno manuel,validation,6906,1528.611790,1169.249515
+ANFIS sans gradient,apprentissage,34836,1055.955937,694.091527
+ANFIS sans gradient,validation,6906,913.698711,619.433142
+ANFIS complet,apprentissage,34836,1051.938143,692.145531
+ANFIS complet,validation,6906,910.811418,616.510959
