@@ -8,6 +8,8 @@ import pandas as pd
 
 # Les chemins restent valides même si on lance le script depuis un autre dossier.
 DOSSIER = Path(__file__).resolve().parent / "donnees"
+# La validation (1er septembre au 18 octobre) sert à choisir les réglages.
+DEBUT_VALIDATION = pd.Timestamp("2017-09-01 00:00")
 DEBUT_TEST = pd.Timestamp("2017-10-19 00:00")
 PAS = pd.Timedelta(minutes=10)
 HORIZON = pd.Timedelta(hours=1)
@@ -95,14 +97,18 @@ def charger_donnees():
     return X_train, y_train, X_test, y_test
 
 
-def normaliser(train, test):
-    """Transformation min-max facultative pour les modèles flous."""
-    # Calcul par colonne, exclusivement sur les valeurs d'apprentissage.
-    minimum = np.min(train, axis=0)
-    amplitude = np.max(train, axis=0) - minimum
-    if np.any(amplitude == 0):
-        raise ValueError("Normalisation impossible pour une variable constante.")
-    return (train - minimum) / amplitude, (test - minimum) / amplitude
+def decouper(chemin=DOSSIER / "train.csv"):
+    """Réserver la fin du train et exclure l'heure qui précède la validation."""
+    df = pd.read_csv(chemin, index_col="date_cible", parse_dates=["date_cible"])
+    df = df[ENTREES + [CIBLE]]
+    if (not df.index.is_monotonic_increasing or not df.index.is_unique
+            or not np.isfinite(df.to_numpy(dtype=float)).all()):
+        raise ValueError("Les observations doivent être finies, datées, uniques et ordonnées.")
+    app = df.loc[df.index < DEBUT_VALIDATION - HORIZON]
+    val = df.loc[df.index >= DEBUT_VALIDATION]
+    if app.empty or val.empty:
+        raise ValueError("Période insuffisante dans le fichier d'apprentissage.")
+    return app, val
 
 
 if __name__ == "__main__":

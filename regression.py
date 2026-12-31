@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from preparation import DOSSIER, charger_donnees, preparer_donnees
+from preparation import (CIBLE, DOSSIER, ENTREES, charger_donnees, decouper,
+                         preparer_donnees)
 
 
 RESULTATS = Path(__file__).resolve().parent / "resultats"
@@ -52,18 +53,24 @@ def evaluer(y_reel, y_predit):
 def main():
     # Une exécution reconstruit les jeux de données depuis le fichier UCI.
     preparer_donnees()
-    X_train, y_train, X_test, y_test = charger_donnees()
+    _, _, X_test, y_test = charger_donnees()
+
+    # Même période d'apprentissage que Sugeno et ANFIS (jusqu'au 31 août).
+    # La validation est mise de côté pour que la comparaison soit équitable.
+    app, val = decouper()
+    X_app, y_app = app[ENTREES].to_numpy(), app[CIBLE].to_numpy()
+    X_val, y_val = val[ENTREES].to_numpy(), val[CIBLE].to_numpy()
 
     # Les coefficients sont estimés une seule fois, sur le passé.
-    beta = ajuster(X_train, y_train)
+    beta = ajuster(X_app, y_app)
     print(f"Prévision (kW) = {beta[0]:.4f} {beta[1]:+.6f} x1 {beta[2]:+.6f} x2")
-    y_train_predit = predire(X_train, beta)
     y_test_predit = predire(X_test, beta)
 
     RESULTATS.mkdir(exist_ok=True)
     scores = []
     for jeu, y, estimation in [
-        ("train", y_train, y_train_predit),
+        ("apprentissage", y_app, predire(X_app, beta)),
+        ("validation", y_val, predire(X_val, beta)),
         ("test", y_test, y_test_predit),
     ]:
         rmse, mae = evaluer(y, estimation)
