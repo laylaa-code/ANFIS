@@ -1,0 +1,5 @@
+modele,n_parametres,n_test,rmse_kw,mae_kw
+Dernière valeur connue,0,10512,2564.591379,1856.788741
+Régression linéaire,3,10512,842.502573,580.931831
+Sugeno manuel,16,10512,1569.648156,1255.224115
+ANFIS,39,10512,851.895501,588.072191
